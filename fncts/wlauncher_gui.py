@@ -66,13 +66,11 @@ ACTIONS = {
     "siril_fft_notch_gui (spawn)": (sys.executable, "fncts/siril_fft_notch_guia.py"),
     "Align Images (spawn)": (sys.executable, "fncts/align_imgs.py"),
     "Stacker GUI (spawn)": (sys.executable, "fncts/stacker_gui.py"),
-    "Analyze FITS Roundness & Trails (spawn)": (sys.executable, "fncts/analyze_fits_roundness_trails.py"),
+    "Analyze FITS Roundness & Trails (spawn)": (sys.executable, "analyze_fits_roundness_trails.py"),
     "Normalize GUI (spawn)": (sys.executable, "fncts/normalize_gui.py"),
     "RaDec->2pt Angle GUI (spawn)": (sys.executable, "fncts/radectwoptang_gui.py"),
     "Mosaic (spawn)": (sys.executable, "fncts/mosaic_gui.py"),
     "Dust reddening GUI (spawn)": (sys.executable, "fncts/dust_gui.py"),
-    "Screen Stretch GUI (spawn)": (sys.executable, "fncts/screenstretch.py"),
-
 
     # Template-aware dust tools
     # apConsoleWcs.py csv --out out.csv
@@ -106,6 +104,7 @@ ACTIONS = {
     "ebv_map_gui (spawn)": (sys.executable, "fncts/ebv_map_gui.py"),
     "De-skew Img (spawn)": (sys.executable, "fncts/deskew_book_gui.py"),
     "PmVtr Img (spawn)": (sys.executable, "fncts/PmVtr.py"),
+    "Contour Map (spawn)": (sys.executable, "fncts/ContourMap.py"),
 }
 
 # Optional per-action hints
