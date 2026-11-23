@@ -15,12 +15,16 @@ import argparse
 import time
 from pathlib import Path
 import sys
+import pyvo
 
 import numpy as np
 import pandas as pd
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astroquery.vizier import Vizier
+#Vizier.VIZIER_SERVER = "vizier.cfa.harvard.edu"
+#Vizier.VIZIER_SERVER = "vizier.idia.ac.za"
+Vizier.TIMEOUT = 300
 from tqdm import tqdm
 
 # allow multiple neighbors so we can pick nearest
@@ -38,7 +42,7 @@ CATALOGS = {
 }
 
 # common alternate names for parallax in various catalogs / tables
-PARALLAX_CANDIDATES = ['Plx', 'parallax', 'parallax_value', 'parallax_mean', 'parallax_error']
+PARALLAX_CANDIDATES = ['Plx', 'parallax', 'parallax_value', 'parallax_mean']
 
 
 def query_vizier_nearest(coord, catalog_key, radius_arcsec=3.0, max_retries=3, pause=0.2):
@@ -132,6 +136,59 @@ def query_vizier_nearest(coord, catalog_key, radius_arcsec=3.0, max_retries=3, p
 
     return out
 
+def query_gaia_heidelberg(coord, radius_arcsec=3.0):
+    service = pyvo.dal.TAPService(
+        "https://gaia.ari.uni-heidelberg.de/tap"
+    )
+
+    ra = coord.ra.deg
+    dec = coord.dec.deg
+    radius_deg = radius_arcsec / 3600.0
+
+    adql = f"""
+    SELECT TOP 1
+        source_id,
+        ra,
+        dec,
+        phot_g_mean_mag,
+        phot_bp_mean_mag,
+        phot_rp_mean_mag,
+        parallax,
+        parallax_error,
+        ruwe,
+        DISTANCE(
+            POINT('ICRS', ra, dec),
+            POINT('ICRS', {ra}, {dec})
+        ) AS dist_deg
+    FROM gaiadr3.gaia_source
+    WHERE 1 = CONTAINS(
+        POINT('ICRS', ra, dec),
+        CIRCLE('ICRS', {ra}, {dec}, {radius_deg})
+    )
+    ORDER BY dist_deg
+    """
+
+    result = service.search(adql)
+    tbl = result.to_table()
+
+    if len(tbl) == 0:
+        return None
+
+    row = tbl[0]
+
+    return {
+        'cat_ra': float(row['ra']),
+        'cat_dec': float(row['dec']),
+        'sep_arcsec': float(row['dist_deg']) * 3600.0,
+
+        'Gmag': None if row['phot_g_mean_mag'] is np.ma.masked else float(row['phot_g_mean_mag']),
+        'BPmag': None if row['phot_bp_mean_mag'] is np.ma.masked else float(row['phot_bp_mean_mag']),
+        'RPmag': None if row['phot_rp_mean_mag'] is np.ma.masked else float(row['phot_rp_mean_mag']),
+
+        'parallax': None if row['parallax'] is np.ma.masked else float(row['parallax']),
+        'parallax_error': None if row['parallax_error'] is np.ma.masked else float(row['parallax_error']),
+        'ruwe': None if row['ruwe'] is np.ma.masked else float(row['ruwe'])
+    }
 
 def parse_coord_pair(ra_in, dec_in):
     """
@@ -264,8 +321,37 @@ def main(argv=None):
             continue
 
         try:
-            res = query_vizier_nearest(coord, catalog, radius_arcsec=args.radius,
-                                       max_retries=args.max_retries, pause=args.sleep)
+
+            if catalog == 'gaia':
+                try:
+                    res = query_gaia_heidelberg(
+                        coord,
+                        radius_arcsec=args.radius
+                    )
+
+                except Exception as e:
+                    print(
+                        f"Heidelberg TAP failed: {e}",
+                        file=sys.stderr
+                    )
+
+                    res = query_vizier_nearest(
+                        coord,
+                        catalog,
+                        radius_arcsec=args.radius,
+                        max_retries=args.max_retries,
+                        pause=args.sleep
+                    )
+
+            else:
+                res = query_vizier_nearest(
+                    coord,
+                    catalog,
+                    radius_arcsec=args.radius,
+                    max_retries=args.max_retries,
+                    pause=args.sleep
+                )
+
         except Exception:
             # query failed: encode failure in the entry
             entry.update({'cat_ra': "QUERY_FAIL", 'cat_dec': "QUERY_FAIL", 'sep_arcsec': None})
