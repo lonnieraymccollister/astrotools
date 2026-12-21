@@ -323,25 +323,40 @@ def main(argv=None):
         try:
 
             if catalog == 'gaia':
-                try:
-                    res = query_gaia_heidelberg(
-                        coord,
-                        radius_arcsec=args.radius
-                    )
 
-                except Exception as e:
-                    print(
-                        f"Heidelberg TAP failed: {e}",
-                        file=sys.stderr
-                    )
+                if heidelberg_available:
 
-                    res = query_vizier_nearest(
-                        coord,
-                        catalog,
-                        radius_arcsec=args.radius,
-                        max_retries=args.max_retries,
-                        pause=args.sleep
-                    )
+                    try:
+                        res = query_gaia_heidelberg(
+                            coord,
+                            radius_arcsec=args.radius
+                        )
+
+                    except Exception as e:
+
+                        print(
+                            f"Heidelberg TAP failed: {e}",
+                            file=sys.stderr
+                        )
+
+                        # Disable Heidelberg only after HTTP 503.
+                        if "503" in str(e):
+                            heidelberg_available = False
+
+                            print(
+                                "Heidelberg returned 503. "
+                                "Switching permanently to VizieR "
+                                "for this run.",
+                                file=sys.stderr
+                            )
+
+                        res = query_vizier_nearest(
+                            coord,
+                            catalog,
+                            radius_arcsec=args.radius,
+                            max_retries=args.max_retries,
+                            pause=args.sleep
+                        )
 
             else:
                 res = query_vizier_nearest(
