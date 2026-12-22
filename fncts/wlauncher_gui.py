@@ -87,10 +87,9 @@ ACTIONS = {
         sys.executable,
         "fncts/apConsole.py",
         "input1",
-        "--catalog",
-        "gaia",
-        "--radius",
-        "5.0",
+        "--radius", "5.0",
+         "--max-retries", "0",
+         "--sleep", "2.0",
         "--output",
         "output"
     ),
@@ -114,7 +113,7 @@ ACTION_HINTS = {
     "Centroid / Ratio GUI (spawn)": "No inputs required; launches cent_ratio_gui.py",
     "AffineTransform (exec file)": "Executes the affine_transform.py script in fncts/",
     "Dust WCS LkUp (spawn)": "Input1 = input CSV; Output = output CSV; runs apConsoleWcs.py csv --out out.csv",
-    "Dust Gaia LkUp (spawn)": "Input1 = input CSV; Output = output CSV; runs apConsole.py csv --catalog gaia --radius 5.0 --output out.csv",
+    "Dust Gaia LkUp (spawn)": "Input1 = input CSV; Output = output CSV; runs apConsole.py csv --radius 5.0 --output out.csv",
     "Exit": "Close the launcher",
 }
 
