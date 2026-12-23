@@ -89,7 +89,7 @@ ACTIONS = {
         "input1",
         "--radius", "5.0",
          "--max-retries", "0",
-         "--sleep", "2.0",
+         "--sleep", "10.0",
         "--output",
         "output"
     ),

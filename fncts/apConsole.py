@@ -191,13 +191,13 @@ def main():
     session = requests.Session()
 
     retry_strategy = Retry(
-        total=4,
-        connect=4,
-        read=4,
-        status=4,
+        total=6,
+        connect=6,
+        read=6,
+        status=6,
         status_forcelist=[429, 500, 502, 503, 504],
         allowed_methods=frozenset(["POST"]),
-        backoff_factor=2.0,
+        backoff_factor=5.0,
         respect_retry_after_header=True,
         raise_on_status=False
     )
